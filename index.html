@@ -10,9 +10,9 @@
 <meta property="og:type" content="website">
 <title>Wan 1.3B × AEON · 运镜对比</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script defer src="scenes.js"></script>
-<script defer src="player.js"></script>
+<script defer src="player.js?v=2"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -46,7 +46,7 @@
    <output id="frame">01 / 81</output>
    <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
   </div>
-  <div class="meta"><span id="info"></span><button id="inputs"><span data-t="inputs">查看输入</span> ＋</button></div>
+  <div class="meta"><span id="info"></span><div class="tools"><label><input id="original" type="checkbox"> <span data-t="quality">原始码率</span></label><button id="inputs"><span data-t="inputs">查看输入</span> ＋</button></div></div>
   <div id="status" role="status"></div>
   <aside id="prompts" hidden><strong data-t="source">原版输入</strong><p id="source"></p><strong data-t="alternative">两条引导路线的输入</strong><p id="alternative"></p><p id="control"></p></aside>
  </div>

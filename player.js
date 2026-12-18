@@ -2,6 +2,7 @@ const $ = id => document.getElementById(id);
 const variants = ['wan','aeon','lite'];
 const directions = ['all','right','left','in','out'];
 const labels = {
+  quality:['原始码率','Original files'],
   title:['运镜对比','Camera control'],method:['实验说明','Study notes'],share:['分享场景','Share scene'],
   inputs:['查看输入','View inputs'],hide:['收起输入','Hide inputs'],source:['原版提示词','Original prompt'],
   alternative:['引导与蒸馏的场景提示词','Scene prompt for guidance and distillation'],
@@ -25,13 +26,13 @@ const notes=[
  <p><strong>Wan 原版</strong> 直接接收包含运镜要求的完整文字。两种改进方案将运镜拆成显式指令，给生成器固定机位提示及主体描述。横移目标约为画宽的 20%，前推与后拉的对数尺度变化目标为 ±0.30。</p>
  <p><strong>AEON 四维引导</strong> 在第 13 次去噪预测时恢复场景，用高斯的时间可见性和深度重投影，再由 Wan 补全画面。<strong>轻量蒸馏</strong> 用深度预测与潜变量修正两个模块完成运镜，共 727,009 个参数。</p>
  <p>这些片段用于选择方法。原版与两种方案使用的 GPU 型号也有差异。请一起看前后景视差、构图裁切和主体动作。比如溪边的熊在结尾离开了部分画面。三路比较展示整体效果，单独的四维动态贡献仍需消融验证。</p>
- <p>空格播放或暂停，← / → 逐帧查看。右上角箭头可打开原片。</p>`,
+ <p>默认播放原分辨率、原帧率的压缩预览。勾选「原始码率」对比纹理细节。空格播放或暂停，← / → 逐帧查看。右上角箭头可打开原片。</p>`,
  `<h2>About this comparison</h2>
  <p>20 development scenes, five per direction. Each triplet shares the scene description, seed, negative prompt and 30 sampling steps. All clips use Wan 2.1 T2V 1.3B at 832 × 480, 81 frames and 16 fps.</p>
  <p><strong>Wan original</strong> receives the full text including camera motion. Both variants use a locked-camera prefix with the scene text and an explicit camera command. Targets are about 20% of the frame width for lateral moves or ±0.30 log scale for push and pull.</p>
  <p><strong>AEON 4D guidance</strong> reconstructs the scene at prediction 13, using temporal visibility and depth to project the new view before Wan finishes denoising. <strong>Distilled adapter</strong> estimates relative depth and corrects the latent warp using two small networks with 727,009 parameters in total.</p>
  <p>These clips informed method selection. The original and the variants also ran on different GPU models. Inspect parallax, cropping and subject motion. The bear leaves part of the frame near the end. Isolating 4D motion from other changes requires separate ablations.</p>
- <p>Space plays or pauses all three clips. The left and right arrow keys step through frames. The top-right arrow opens the source MP4.</p>`
+ <p>Playback starts with compressed previews at the original resolution and frame rate. Select Original files to inspect fine details. Space plays or pauses all three clips. The left and right arrow keys step through frames. The top-right arrow opens the source MP4.</p>`
 ];
 let lang=location.hash.endsWith('/en')?1:0;
 const t=k=>labels[k][lang];
@@ -49,10 +50,22 @@ const videos=variants.map(k=>{
  v.onclick=toggle;
  v.oncanplay=resume;
  v.onwaiting=()=>{if(playing && !v.seeking && v.readyState<3) pause(true)};
- v.onerror=()=>{pause();$('status').textContent=t('error')};
+ v.onerror=()=>recover(v);
  v.onended=()=>{if(playing){pause(true);seek(0);resume()}};
  return v;
 });
+function recover(v){
+ if(!v.dataset.retried){
+  const link=new URL(v.src);
+  link.searchParams.set('retry','1');
+  v.dataset.retried='1';
+  v.src=link.href;
+  v.load();
+  v.playbackRate=+$('speed').value;
+ }else if(v.error){
+  pause();$('status').textContent=t('error');
+ }
+}
 function playIcon(){
  $('toggle').innerHTML=icon(wantsPlay?'pause-icon':'play-icon');
 }
@@ -60,7 +73,15 @@ function pause(buffering=false){
  playing=false;wantsPlay=buffering;version++;
  videos.forEach(v=>v.pause());
  clearTimeout(loadTimer);
- if(buffering) loadTimer=setTimeout(()=>{if(wantsPlay&&!playing)$('status').textContent=t('loading')},750);
+ if(buffering) loadTimer=setTimeout(()=>{
+  if(!wantsPlay||playing)return;
+  $('status').textContent=t('loading');
+  loadTimer=setTimeout(()=>{
+   if(!wantsPlay||playing)return;
+   for(const v of videos)if(v.readyState<3&&v.currentTime===0)recover(v);
+   resume();
+  },12000);
+ },750);
  else if($('status').textContent!==t('error')) $('status').textContent='';
  playIcon();
 }
@@ -125,8 +146,9 @@ function load(s){
   const path='clips/'+s.id+'/'+k;
   const v=videos[i];
   v.poster=path+'.jpg';
-  v.src=path+'.mp4';
-  v.parentElement.querySelector('a').href=v.src;
+  delete v.dataset.retried;
+  v.src=($('original').checked?'clips/':'stream/')+s.id+'/'+k+'.mp4';
+  v.parentElement.querySelector('a').href=path+'.mp4';
   v.load();v.playbackRate=+$('speed').value;
  });
  display();
@@ -169,6 +191,7 @@ function translate(){
  gallery();display();
 }
 $('speed').onchange=()=>videos.forEach(v=>v.playbackRate=+$('speed').value);
+$('original').onchange=()=>load(scene);
 $('toggle').onclick=toggle;
 $('back').onclick=()=>step(-1);
 $('ahead').onclick=()=>step(1);
