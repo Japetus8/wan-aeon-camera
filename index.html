@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101214">
+<meta name="description" content="20 组同种子 AI 视频并排回放。Compare Wan 2.1 T2V 1.3B, AEON 4D guidance and a lightweight distilled camera adapter.">
+<meta property="og:title" content="Wan 1.3B × AEON · Camera control">
+<meta property="og:image" content="https://japetus8.github.io/wan-aeon-camera/clips/d00/aeon.jpg">
+<meta property="og:type" content="website">
+<title>Wan 1.3B × AEON · 运镜对比</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="scenes.js"></script>
+<script defer src="player.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+ <symbol id="play-icon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.5v17L20 12z"/></symbol>
+ <symbol id="pause-icon" viewBox="0 0 24 24"><path stroke-width="4" stroke-linecap="butt" d="M8 4v16m8-16v16"/></symbol>
+ <symbol id="step" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 5v14l11-7z"/><path d="M18.5 5v14"/></symbol>
+ <symbol id="link" viewBox="0 0 24 24"><path d="M10 14l4-4m-6 1-2 2a4 4 0 0 0 6 6l2-2m2-4 2-2a4 4 0 0 0-6-6l-2 2"/></symbol>
+ </defs>
+</svg>
+<header><div class="wrap bar">
+ <a class="identity" href="./"><img src="mark.svg" width="29" height="29" alt="">Wan 1.3B <i>×</i> AEON</a>
+ <nav><button id="about" data-t="method">实验说明</button><a class="github" href="https://github.com/Japetus8/wan-aeon-camera" target="_blank" rel="noopener">GitHub <svg><use href="#external"/></svg></a><button id="lang">EN</button></nav>
+</div></header>
+<main class="wrap">
+ <div id="stage">
+  <div class="top">
+   <div><div class="kicker"><span data-t="title">运镜对比</span><span id="counter"></span></div>
+    <div class="heading"><h1 id="name"></h1><span id="move" class="tag"></span></div></div>
+   <div class="tools"><button class="icon" id="share"><svg><use href="#link"/></svg><span data-t="share">分享场景</span></button>
+   <button class="icon" id="prev"><svg class="reverse"><use href="#arrow"/></svg></button><button class="icon" id="next"><svg><use href="#arrow"/></svg></button></div>
+  </div>
+  <div class="triptych" id="players"></div>
+  <div class="transport">
+   <button id="toggle" class="icon"><svg><use href="#play-icon"/></svg></button>
+   <button id="back" class="step"><svg class="reverse"><use href="#step"/></svg></button>
+   <button id="ahead" class="step"><svg><use href="#step"/></svg></button>
+   <input type="range" id="timeline" min="0" max="80" value="0" step="1">
+   <output id="frame">01 / 81</output>
+   <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+  </div>
+  <div class="meta"><span id="info"></span><button id="inputs"><span data-t="inputs">查看输入</span> ＋</button></div>
+  <div id="status" role="status"></div>
+  <aside id="prompts" hidden><strong data-t="source">原版输入</strong><p id="source"></p><strong data-t="alternative">两条引导路线的输入</strong><p id="alternative"></p><p id="control"></p></aside>
+ </div>
+ <section class="library">
+  <div class="library-head"><h2 data-t="library">全部场景</h2><div id="filters"></div></div>
+  <div id="grid"></div>
+ </section>
+ <footer><span data-t="footer">AI 生成 · 20 个开发场景 · 保留失败样例</span><button id="details" data-t="method">实验说明</button></footer>
+</main>
+<dialog id="dialog"><button id="close" class="icon">×</button><div id="copy"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Please enable JavaScript to compare the clips.</noscript>
+</body></html>
